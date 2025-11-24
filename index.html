@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Headless CMS for React Websites</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav ul li a:hover {
+            opacity: 0.8;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 15px;
+            color: #6a11cb;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar ul li {
+            margin-bottom: 10px;
+        }
+        
+        .sidebar ul li a {
+            color: #555;
+            text-decoration: none;
+            display: block;
+            padding: 8px 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar ul li a:hover, .sidebar ul li a.active {
+            background-color: #f0f4ff;
+            color: #6a11cb;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background: #f0f4ff;
+            color: #6a11cb;
+        }
+        
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .post-image {
+            height: 160px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .post-content {
+            padding: 15px;
+        }
+        
+        .post-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .post-excerpt {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #6a11cb;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .action-btn:hover {
+            text-decoration: underline;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state img {
+            max-width: 200px;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                justify-content: center;
+            }
+            
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Simulated API functions
+        const api = {
+            getPosts: () => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const posts = JSON.parse(localStorage.getItem('cms-posts')) || [
+                            {
+                                id: 1,
+                                title: 'Getting Started with Headless CMS',
+                                excerpt: 'Learn how to set up and use a headless CMS for your React applications.',
+                                content: 'Headless CMS is a backend-only content management system that acts primarily as a content repository. This post will guide you through the setup process.',
+                                status: 'published',
+                                createdAt: '2023-05-15',
+                                author: 'Admin'
+                            },
+                            {
+                                id: 2,
+                                title: 'Benefits of Headless Architecture',
+                                excerpt: 'Discover the advantages of using a headless CMS for modern web development.',
+                                content: 'Headless architecture provides greater flexibility, improved performance, and better developer experience compared to traditional CMS.',
+                                status: 'published',
+                                createdAt: '2023-05-10',
+                                author: 'Admin'
+                            },
+                            {
+                                id: 3,
+                                title: 'Draft: Advanced Content Modeling',
+                                excerpt: 'Learn how to create complex content models in your headless CMS.',
+                                content: 'Content modeling is a crucial aspect of headless CMS implementation. This draft explores advanced techniques.',
+                                status: 'draft',
+                                createdAt: '2023-05-05',
+                                author: 'Admin'
+                            }
+                        ];
+                        resolve(posts);
+                    }, 500);
+                });
+            },
+            
+            savePost: (post) => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const posts = JSON.parse(localStorage.getItem('cms-posts')) || [];
+                        if (post.id) {
+                            // Update existing post
+                            const index = posts.findIndex(p => p.id === post.id);
+                            if (index !== -1) {
+                                posts[index] = { ...post, updatedAt: new Date().toISOString().split('T')[0] };
+                            }
+                        } else {
+                            // Create new post
+                            const newPost = {
+                                ...post,
+                                id: Date.now(),
+                                createdAt: new Date().toISOString().split('T')[0],
+                                author: 'Admin'
+                            };
+                            posts.unshift(newPost);
+                        }
+                        localStorage.setItem('cms-posts', JSON.stringify(posts));
+                        resolve(post);
+                    }, 500);
+                });
+            },
+            
+            deletePost: (id) => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const posts = JSON.parse(localStorage.getItem('cms-posts')) || [];
+                        const filteredPosts = posts.filter(post => post.id !== id);
+                        localStorage.setItem('cms-posts', JSON.stringify(filteredPosts));
+                        resolve();
+                    }, 500);
+                });
+            }
+        };
+        
+        // Main App Component
+        function App() {
+            const [posts, setPosts] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [activeView, setActiveView] = useState('dashboard');
+            const [showModal, setShowModal] = useState(false);
+            const [editingPost, setEditingPost] = useState(null);
+            const [alert, setAlert] = useState({ show: false, message: '', type: '' });
+            
+            useEffect(() => {
+                loadPosts();
+            }, []);
+            
+            const loadPosts = async () => {
+                setLoading(true);
+                try {
+                    const data = await api.getPosts();
+                    setPosts(data);
+                } catch (error) {
+                    showAlert('Error loading posts', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            };
+            
+            const showAlert = (message, type) => {
+                setAlert({ show: true, message, type });
+                setTimeout(() => {
+                    setAlert({ show: false, message: '', type: '' });
+                }, 4000);
+            };
+            
+            const handleCreatePost = () => {
+                setEditingPost(null);
+                setShowModal(true);
+            };
+            
+            const handleEditPost = (post) => {
+                setEditingPost(post);
+                setShowModal(true);
+            };
+            
+            const handleDeletePost = async (id) => {
+                if (window.confirm('Are you sure you want to delete this post?')) {
+                    try {
+                        await api.deletePost(id);
+                        showAlert('Post deleted successfully', 'success');
+                        loadPosts();
+                    } catch (error) {
+                        showAlert('Error deleting post', 'error');
+                    }
+                }
+            };
+            
+            const handleSavePost = async (postData) => {
+                try {
+                    await api.savePost(postData);
+                    setShowModal(false);
+                    showAlert(`Post ${editingPost ? 'updated' : 'created'} successfully`, 'success');
+                    loadPosts();
+                } catch (error) {
+                    showAlert(`Error ${editingPost ? 'updating' : 'creating'} post`, 'error');
+                }
+            };
+            
+            const publishedPosts = posts.filter(post => post.status === 'published');
+            const draftPosts = posts.filter(post => post.status === 'draft');
+            
+            return (
+                <div className="container">
+                    <header>
+                        <div className="header-content">
+                            <div className="logo">Headless CMS</div>
+                            <nav>
+                                <ul>
+                                    <li><a href="#">Dashboard</a></li>
+                                    <li><a href="#">Content</a></li>
+                                    <li><a href="#">Media</a></li>
+                                    <li><a href="#">Settings</a></li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </header>
+                    
+                    {alert.show && (
+                        <div className={`alert alert-${alert.type}`}>
+                            {alert.message}
+                        </div>
+                    )}
+                    
+                    <div className="dashboard">
+                        <div className="sidebar">
+                            <h3>Content</h3>
+                            <ul>
+                                <li><a 
+                                    href="#" 
+                                    className={activeView === 'dashboard' ? 'active' : ''}
+                                    onClick={(e) => { e.preventDefault(); setActiveView('dashboard'); }}
+                                >Dashboard</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activeView === 'posts' ? 'active' : ''}
+                                    onClick={(e) => { e.preventDefault(); setActiveView('posts'); }}
+                                >All Posts</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activeView === 'published' ? 'active' : ''}
+                                    onClick={(e) => { e.preventDefault(); setActiveView('published'); }}
+                                >Published</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activeView === 'drafts' ? 'active' : ''}
+                                    onClick={(e) => { e.preventDefault(); setActiveView('drafts'); }}
+                                >Drafts</a></li>
+                                <li><a href="#">Media Library</a></li>
+                                <li><a href="#">Categories</a></li>
+                            </ul>
+                            
+                            <h3 style={{marginTop: '30px'}}>Settings</h3>
+                            <ul>
+                                <li><a href="#">General</a></li>
+                                <li><a href="#">Users</a></li>
+                                <li><a href="#">API Keys</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div className="main-content">
+                            <div className="content-header">
+                                <h2>
+                                    {activeView === 'dashboard' && 'Dashboard'}
+                                    {activeView === 'posts' && 'All Posts'}
+                                    {activeView === 'published' && 'Published Posts'}
+                                    {activeView === 'drafts' && 'Drafts'}
+                                </h2>
+                                <button className="btn" onClick={handleCreatePost}>
+                                    Create New Post
+                                </button>
+                            </div>
+                            
+                            {activeView === 'dashboard' && (
+                                <DashboardView 
+                                    publishedPosts={publishedPosts} 
+                                    draftPosts={draftPosts} 
+                                    onEditPost={handleEditPost}
+                                    onDeletePost={handleDeletePost}
+                                />
+                            )}
+                            
+                            {activeView === 'posts' && (
+                                <PostsView 
+                                    posts={posts} 
+                                    onEditPost={handleEditPost}
+                                    onDeletePost={handleDeletePost}
+                                    loading={loading}
+                                />
+                            )}
+                            
+                            {activeView === 'published' && (
+                                <PostsView 
+                                    posts={publishedPosts} 
+                                    onEditPost={handleEditPost}
+                                    onDeletePost={handleDeletePost}
+                                    loading={loading}
+                                />
+                            )}
+                            
+                            {activeView === 'drafts' && (
+                                <PostsView 
+                                    posts={draftPosts} 
+                                    onEditPost={handleEditPost}
+                                    onDeletePost={handleDeletePost}
+                                    loading={loading}
+                                />
+                            )}
+                        </div>
+                    </div>
+                    
+                    {showModal && (
+                        <PostModal 
+                            post={editingPost}
+                            onSave={handleSavePost}
+                            onClose={() => setShowModal(false)}
+                        />
+                    )}
+                    
+                    <footer>
+                        <p>Headless CMS for React Websites &copy; {new Date().getFullYear()}</p>
+                    </footer>
+                </div>
+            );
+        }
+        
+        // Dashboard View Component
+        function DashboardView({ publishedPosts, draftPosts, onEditPost, onDeletePost }) {
+            return (
+                <div>
+                    <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '30px'}}>
+                        <div style={{background: 'linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)', color: 'white', padding: '20px', borderRadius: '10px'}}>
+                            <h3>{publishedPosts.length}</h3>
+                            <p>Published Posts</p>
+                        </div>
+                        <div style={{background: 'linear-gradient(135deg, #fc466b 0%, #3f5efb 100%)', color: 'white', padding: '20px', borderRadius: '10px'}}>
+                            <h3>{draftPosts.length}</h3>
+                            <p>Draft Posts</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style={{marginBottom: '15px'}}>Recent Posts</h3>
+                    
+                    {publishedPosts.length === 0 && draftPosts.length === 0 ? (
+                        <EmptyState />
+                    ) : (
+                        <div className="posts-grid">
+                            {publishedPosts.slice(0, 4).map(post => (
+                                <PostCard 
+                                    key={post.id} 
+                                    post={post} 
+                                    onEdit={onEditPost}
+                                    onDelete={onDeletePost}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        
+        // Posts View Component
+        function PostsView({ posts, onEditPost, onDeletePost, loading }) {
+            if (loading) {
+                return <div style={{textAlign: 'center', padding: '40px'}}>Loading posts...</div>;
+            }
+            
+            return (
+                <div>
+                    {posts.length === 0 ? (
+                        <EmptyState />
+                    ) : (
+                        <div className="posts-grid">
+                            {posts.map(post => (
+                                <PostCard 
+                                    key={post.id} 
+                                    post={post} 
+                                    onEdit={onEditPost}
+                                    onDelete={onDeletePost}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        
+        // Post Card Component
+        function PostCard({ post, onEdit, onDelete }) {
+            return (
+                <div className="post-card">
+                    <div className="post-image">
+                        {post.title.substring(0, 2)}
+                    </div>
+                    <div className="post-content">
+                        <h3 className="post-title">{post.title}</h3>
+                        <p className="post-excerpt">{post.excerpt}</p>
+                        <div className="post-meta">
+                            <span>By {post.author}</span>
+                            <span>{post.createdAt}</span>
+                        </div>
+                        <div className="post-actions">
+                            <button 
+                                className="action-btn" 
+                                onClick={() => onEdit(post)}
+                            >
+                                Edit
+                            </button>
+                            <button 
+                                className="action-btn" 
+                                onClick={() => onDelete(post.id)}
+                                style={{color: '#f44336'}}
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        
+        // Empty State Component
+        function EmptyState() {
+            return (
+                <div className="empty-state">
+                    <div style={{fontSize: '48px', marginBottom: '20px', opacity: '0.5'}}>📝</div>
+                    <h3>No posts yet</h3>
+                    <p>Create your first post to get started with your headless CMS.</p>
+                </div>
+            );
+        }
+        
+        // Post Modal Component
+        function PostModal({ post, onSave, onClose }) {
+            const [formData, setFormData] = useState({
+                title: post?.title || '',
+                excerpt: post?.excerpt || '',
+                content: post?.content || '',
+                status: post?.status || 'draft'
+            });
+            
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSave({ ...post, ...formData });
+            };
+            
+            return (
+                <div className="modal" style={{display: 'flex'}}>
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h2>{post ? 'Edit Post' : 'Create New Post'}</h2>
+                            <button className="close-btn" onClick={onClose}>×</button>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label htmlFor="title">Title</label>
+                                <input
+                                    type="text"
+                                    id="title"
+                                    name="title"
+                                    className="form-control"
+                                    value={formData.title}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label htmlFor="excerpt">Excerpt</label>
+                                <textarea
+                                    id="excerpt"
+                                    name="excerpt"
+                                    className="form-control"
+                                    value={formData.excerpt}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label htmlFor="content">Content</label>
+                                <textarea
+                                    id="content"
+                                    name="content"
+                                    className="form-control"
+                                    value={formData.content}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label htmlFor="status">Status</label>
+                                <select
+                                    id="status"
+                                    name="status"
+                                    className="form-control"
+                                    value={formData.status}
+                                    onChange={handleChange}
+                                >
+                                    <option value="draft">Draft</option>
+                                    <option value="published">Published</option>
+                                </select>
+                            </div>
+                            
+                            <div style={{display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px'}}>
+                                <button type="button" className="btn btn-secondary" onClick={onClose}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn">
+                                    {post ? 'Update Post' : 'Create Post'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+        
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
